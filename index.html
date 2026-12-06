@@ -6,29 +6,64 @@
 <meta name="theme-color" content="#f7f5ef">
 <title>Toddler Meal Planner</title>
 <style>
-:root{--ink:#26352e;--muted:#68756d;--paper:#fbfaf6;--card:#fff;--green:#547b61;--green2:#e8f0e8;--peach:#f7e8dc;--line:#e5e6df;--gold:#f3edcf;--shadow:0 5px 22px rgba(35,50,40,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
-header{padding:26px 18px 20px;background:linear-gradient(120deg,#e9f1e7,#f9eee4);border-bottom:1px solid var(--line)}
-.wrap{max-width:1100px;margin:auto;padding:0 16px}h1{font-size:clamp(25px,4vw,36px);margin:0 0 5px;letter-spacing:-.6px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);margin:0}.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
-button,.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer;font:inherit;font-size:14px}button.secondary,.btn.secondary{background:#edf1eb;color:var(--ink);border:1px solid var(--line)}button.warn{background:#f7e8dc;color:#754a32}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b4d0b9;outline-offset:2px}
-main{padding:22px 0 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tabs button{background:#edf0e9;color:var(--ink)}.tabs button.active{background:var(--green);color:white}
-.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:var(--shadow)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:650;font-size:13px;color:#4d5b52}select,input,textarea{width:100%;border:1px solid #d9ded7;border-radius:10px;padding:10px 11px;background:white;color:var(--ink);font:inherit;font-size:16px}textarea{min-height:80px;resize:vertical}
-.day{border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff}.day h3{display:flex;justify-content:space-between;align-items:center}.daygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:var(--green2);font-size:11px;color:#3f6349;margin:2px 3px 2px 0}
-.recipe-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recipe{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.recipe span{overflow-wrap:anywhere}.recipe button{padding:5px 8px;font-size:12px;flex:none}
+:root{--ink:#2f3a33;--muted:#71806f;--paper:#fff9f1;--card:#fff;--green:#4e7c5b;--green-dark:#3c6247;--green2:#e6f2e4;--peach:#fbe3cd;--peach-deep:#e8975a;--berry:#e58aa5;--butter:#f7df8e;--sky:#a8cbe0;--grape:#b7a6d9;--line:#eee0cf;--shadow:0 8px 28px rgba(120,84,40,.10);--shadow-sm:0 3px 12px rgba(120,84,40,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);background-image:radial-gradient(#f3e3cb 1.2px,transparent 1.2px);background-size:22px 22px;color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:relative;overflow:hidden;padding:34px 18px 26px;background:linear-gradient(125deg,#e7f3e2 0%,#fdf0da 55%,#fbe3cd 100%);border-bottom:2px solid #f0dfc6}
+header .wrap{position:relative;z-index:1}
+.float-emoji{position:absolute;font-size:30px;opacity:.5;filter:saturate(1.1);animation:bob 5s ease-in-out infinite;pointer-events:none}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(6deg)}}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+h1{font-size:clamp(27px,4.5vw,40px);margin:0 0 6px;letter-spacing:-.7px;font-weight:800}
+h1 .bites{background:linear-gradient(90deg,var(--green),var(--peach-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:21px;margin:0 0 12px;font-weight:750}h3{font-size:16px;margin:0 0 8px}.sub{color:#6d5c46;margin:0;font-size:15.5px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.hero-badges span{background:rgba(255,255,255,.75);border:1px solid #ecd9ba;color:#7a5c33;font-size:12px;font-weight:650;padding:4px 11px;border-radius:99px}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+button,.btn{border:0;border-radius:99px;padding:11px 18px;background:linear-gradient(180deg,#5d8f6d,var(--green));color:white;font-weight:700;cursor:pointer;font:inherit;font-size:14px;box-shadow:0 4px 14px rgba(78,124,91,.30);transition:transform .12s ease,box-shadow .12s ease;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(78,124,91,.35)}
+button:active,.btn:active{transform:scale(.98)}
+button.secondary,.btn.secondary{background:#fff;color:var(--ink);border:1.5px solid #e8d5b5;box-shadow:var(--shadow-sm)}
+button.warn{background:linear-gradient(180deg,#f6cfae,#f0b98a);color:#754a32;box-shadow:none;padding:6px 12px;font-size:12px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a9cba9;outline-offset:2px}
+main{padding:22px 0 50px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;position:sticky;top:10px;z-index:5;background:rgba(255,249,241,.88);backdrop-filter:blur(6px);padding:8px;border-radius:99px;box-shadow:var(--shadow-sm);border:1px solid #f0e2c8}
+.tabs button{background:transparent;color:var(--ink);box-shadow:none;padding:9px 15px}
+.tabs button:hover{transform:none;box-shadow:none;background:#f6ead2}
+.tabs button.active{background:linear-gradient(180deg,#5d8f6d,var(--green));color:white;box-shadow:0 4px 12px rgba(78,124,91,.30)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+label{font-weight:700;font-size:12.5px;color:#5c6b58;text-transform:uppercase;letter-spacing:.4px}
+select,input,textarea{width:100%;border:1.5px solid #e7dcc4;border-radius:13px;padding:10px 12px;background:#fffdf8;color:var(--ink);font:inherit;font-size:16px;transition:border-color .15s ease,box-shadow .15s ease}
+select:focus,input:focus,textarea:focus{border-color:#9dc08f;box-shadow:0 0 0 3px rgba(157,192,143,.25);outline:none}
+textarea{min-height:80px;resize:vertical}
+.day{border:1px solid var(--line);border-top:7px solid var(--green);border-radius:18px;padding:15px;background:linear-gradient(180deg,#fffefb,#fff);box-shadow:var(--shadow-sm)}
+.day:nth-child(1){border-top-color:#e8975a}.day:nth-child(2){border-top-color:#e58aa5}.day:nth-child(3){border-top-color:#7fb069}.day:nth-child(4){border-top-color:#e9c46a}.day:nth-child(5){border-top-color:#6aa9c9}.day:nth-child(6){border-top-color:#b7a6d9}.day:nth-child(7){border-top-color:#e76f51}
+.day h3{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800}
+.daygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.small{font-size:12.5px;color:var(--muted)}.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--green2);font-size:11px;font-weight:700;color:#3f6349;margin:2px 3px 2px 0}
+.recipe-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.recipe{border:1px solid var(--line);border-left:5px solid var(--butter);border-radius:13px;padding:10px 12px;background:#fffdf8;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;transition:transform .12s ease,box-shadow .12s ease}
+.recipe:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.recipe span{overflow-wrap:anywhere}
 .recipe-notes{display:block;font-size:12px;color:var(--muted);white-space:pre-wrap;margin-top:2px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.note{background:#f5f2df;border-radius:12px;padding:12px;color:#615a39;font-size:13px}.success{color:#3f704c;font-weight:600}.danger{color:#9b4a3c}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{background:#f5f2df;border-radius:12px;padding:12px;color:#615a39;font-size:13px}
+.success{color:#3f704c;font-weight:600}.danger{color:#9b4a3c}
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-footer{color:var(--muted);font-size:12px;text-align:center;padding:18px}
-@media(max-width:700px){.grid,.daygrid,.recipe-list{grid-template-columns:1fr}.card{padding:14px}.wrap{padding:0 12px}.toolbar button{flex:1}}
-@media print{header .toolbar,.tabs,.actions,button,.no-print,#saveStatus{display:none!important}.panel{display:none!important}#planner.panel{display:block!important}.card,.day{box-shadow:none;break-inside:avoid}body{background:white}header{padding:10px 0;border:0;background:none}}
+#guide ul{padding-left:20px;margin:8px 0}#guide li{margin-bottom:7px}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
+@media(max-width:700px){.grid,.daygrid,.recipe-list{grid-template-columns:1fr}.card{padding:15px}.wrap{padding:0 12px}.toolbar button{flex:1}.tabs{border-radius:18px;top:6px}.float-emoji{display:none}}
+@media print{header .toolbar,.tabs,.actions,button,.no-print,#saveStatus,.float-emoji,.hero-badges{display:none!important}.panel{display:none!important}#planner.panel{display:block!important}.card,.day{box-shadow:none;break-inside:avoid}body{background:white;background-image:none}header{padding:10px 0;border:0;background:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<h1>Little Bites · Weekly Meal Planner</h1>
+<span class="float-emoji" style="top:16px;right:6%">🥦</span><span class="float-emoji" style="top:64px;right:13%;animation-delay:1.2s">🍓</span><span class="float-emoji" style="top:10px;right:22%;animation-delay:2s">🥑</span><span class="float-emoji" style="top:78px;right:3%;animation-delay:.6s">🥕</span><span class="float-emoji" style="top:44px;right:30%;animation-delay:1.6s">🧀</span>
+<h1><span class="bites">Little Bites</span> · Weekly Meal Planner</h1>
 <p class="sub">A flexible, vegetarian meal planner for your toddler. Your recipes and weekly choices stay on this device.</p>
+<div class="hero-badges"><span>🥣 110 built-in recipes</span><span>🥬 Vegetarian</span><span>📅 Monday–Sunday</span><span>💾 Saves automatically</span></div>
 <div class="toolbar">
 <button id="printBtn">Print weekly plan</button><button class="secondary" id="exportBtn">Export backup</button>
 <label class="btn secondary" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden>
