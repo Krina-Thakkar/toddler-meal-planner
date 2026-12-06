@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5ef">
+<title>Toddler Meal Planner</title>
+<style>
+:root{--ink:#26352e;--muted:#68756d;--paper:#fbfaf6;--card:#fff;--green:#547b61;--green2:#e8f0e8;--peach:#f7e8dc;--line:#e5e6df;--gold:#f3edcf;--shadow:0 5px 22px rgba(35,50,40,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+header{padding:26px 18px 20px;background:linear-gradient(120deg,#e9f1e7,#f9eee4);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}h1{font-size:clamp(25px,4vw,36px);margin:0 0 5px;letter-spacing:-.6px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--muted);margin:0}.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+button,.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer;font:inherit;font-size:14px}button.secondary,.btn.secondary{background:#edf1eb;color:var(--ink);border:1px solid var(--line)}button.warn{background:#f7e8dc;color:#754a32}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b4d0b9;outline-offset:2px}
+main{padding:22px 0 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tabs button{background:#edf0e9;color:var(--ink)}.tabs button.active{background:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:650;font-size:13px;color:#4d5b52}select,input,textarea{width:100%;border:1px solid #d9ded7;border-radius:10px;padding:10px 11px;background:white;color:var(--ink);font:inherit;font-size:16px}textarea{min-height:80px;resize:vertical}
+.day{border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff}.day h3{display:flex;justify-content:space-between;align-items:center}.daygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.small{font-size:12px;color:var(--muted)}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:var(--green2);font-size:11px;color:#3f6349;margin:2px 3px 2px 0}
+.recipe-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recipe{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.recipe span{overflow-wrap:anywhere}.recipe button{padding:5px 8px;font-size:12px;flex:none}
+.recipe-notes{display:block;font-size:12px;color:var(--muted);white-space:pre-wrap;margin-top:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.note{background:#f5f2df;border-radius:12px;padding:12px;color:#615a39;font-size:13px}.success{color:#3f704c;font-weight:600}.danger{color:#9b4a3c}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:18px}
+@media(max-width:700px){.grid,.daygrid,.recipe-list{grid-template-columns:1fr}.card{padding:14px}.wrap{padding:0 12px}.toolbar button{flex:1}}
+@media print{header .toolbar,.tabs,.actions,button,.no-print,#saveStatus{display:none!important}.panel{display:none!important}#planner.panel{display:block!important}.card,.day{box-shadow:none;break-inside:avoid}body{background:white}header{padding:10px 0;border:0;background:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Little Bites · Weekly Meal Planner</h1>
+<p class="sub">A flexible, vegetarian meal planner for your toddler. Your recipes and weekly choices stay on this device.</p>
+<div class="toolbar">
+<button id="printBtn">Print weekly plan</button><button class="secondary" id="exportBtn">Export backup</button>
+<label class="btn secondary" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden>
+</div>
+</div></header>
+<main class="wrap">
+<div class="tabs">
+<button class="active" data-tab="planner">Weekly planner</button>
+<button data-tab="library">Recipe library</button>
+<button data-tab="add">Add a recipe</button>
+<button data-tab="guide">Safety &amp; nutrition</button>
+</div>
+<section id="planner" class="panel active">
+<div class="card"><div class="card-head"><div><h2>Your week</h2><p class="small">Breakfast is shown as oatmeal by default — tap to change it for any day. Choose snacks and lunch/dinner recipes for each day. Changes save automatically in this browser.</p></div><button class="secondary no-print" id="clearWeekBtn" type="button">Clear week</button></div><p id="saveStatus" class="small success" aria-live="polite"></p><div id="week" class="grid"></div></div>
+</section>
+<section id="library" class="panel">
+<div class="card"><h2>Recipe library</h2><div class="grid">
+<div class="field"><label for="filterMeal">Meal type</label><select id="filterMeal"><option value="all">All</option><option value="lunch">Lunch &amp; dinner</option><option value="snack">Snacks</option></select></div>
+<div class="field"><label for="filterCategory">Category</label><select id="filterCategory"><option value="all">All categories</option></select></div>
+</div><p id="recipeCount" class="small"></p><div id="libraryList" class="recipe-list"></div></div>
+</section>
+<section id="add" class="panel">
+<div class="card"><h2>Add your own recipe</h2><p class="small">Add recipes without replacing or deleting anything already in your library.</p>
+<form id="addForm" class="grid">
+<div class="field"><label for="newName">Recipe name</label><input id="newName" required maxlength="100" placeholder="e.g. Pumpkin paneer bites"></div>
+<div class="field"><label for="newMeal">Meal type</label><select id="newMeal"><option value="lunch">Lunch &amp; dinner</option><option value="snack">Snack</option></select></div>
+<div class="field" id="categoryField"><label for="newCategory">Category</label><select id="newCategory"></select></div>
+<div class="field"><label for="newNotes">Ingredients / notes (optional)</label><textarea id="newNotes" placeholder="Add ingredients, preparation notes, or serving ideas"></textarea></div>
+<div class="actions"><button type="submit">Add recipe</button></div>
+</form><p id="addStatus" class="small" aria-live="polite"></p></div>
+</section>
+<section id="guide" class="panel">
+<div class="card"><h2>Serving &amp; safety reminders</h2>
+<ul>
+<li>Have your toddler sit upright and stay seated while eating; supervise closely throughout meals.</li>
+<li>Offer small, soft, age-appropriate pieces. Since your toddler may take large bites and eat quickly, serve one manageable piece at a time and allow time to chew and swallow.</li>
+<li>Avoid whole nuts, popcorn, whole grapes, hard raw vegetables, hard/sticky bars or granola clusters, and thick spoonfuls of nut butter. Use finely ground nuts or thinly spread/mixed nut butter.</li>
+<li>Adapt texture and shape to your child's chewing skills. If coughing, choking, gagging, or swallowing difficulty becomes recurrent, discuss feeding with your pediatrician.</li>
+</ul></div>
+<div class="card"><h2>Balanced vegetarian eating</h2>
+<ul>
+<li>Include varied protein foods such as lentils, beans, chickpeas, sattu, paneer, tofu, and yogurt.</li>
+<li>Include iron-rich foods regularly (lentils, beans, chickpeas, sattu, and iron-fortified grains); pair plant sources of iron with vitamin-C-rich foods.</li>
+<li>Use dairy or fortified alternatives as appropriate. A commonly discussed milk range for toddlers is around 12–16 oz/day; routinely exceeding 24 oz/day can displace solid foods. Count milk used in oatmeal toward the daily total.</li>
+<li>General reference targets for ages 1–3 are protein 13 g, iron 7 mg, calcium 700 mg, vitamin D 600 IU, and fibre about 19 g per day. These are daily reference values, not targets for each meal.</li>
+<li>Exact nutrient totals depend on ingredient quantities and brands. Ask your pediatrician about iron screening and vitamin-D supplementation when appropriate.</li>
+</ul><p class="small">This is general information, not individualized medical advice. Follow your pediatrician's guidance for your child.</p></div>
+<div class="card"><h2>How your data is stored</h2><p>Your weekly plan and custom recipes are saved in this browser's local storage. They are not sent to a server. Use Export backup to save a copy before changing devices or clearing browser data. Built-in recipes are part of the page itself, so they can never be lost — if a backup or an older saved copy is missing any of them, they are restored automatically.</p></div>
+</section>
+</main><footer>Made for flexible family meal planning · No account, subscription, or external libraries required.</footer>
+<script>
+(() => {
+"use strict";
+/* ===== Recipe library (built-in) — preserved exactly from the original file ===== */
+const CATS=[
+"Bites, tots, tikkis and cutlets",
+"Pancakes, cheelas and quesadillas",
+"Pasta and noodles",
+"Rice and rice-based dishes",
+"Roti, paratha and wraps",
+"One-pot meals and porridge",
+"Idli, dhokla, handva and steamed savory dishes"
+];
+const base=[
+["Sooji uttapam with veggies",1],["Besan spinach chilla",1],["Khandvi bites",6],["Daliya/quinoa paneer potato tots",0],["Sweet potato broccoli cheese tots",0],["Rajgira with veggies lapta",5],["Sooji with veggies upma",5],["Aloo paratha",4],["Moong dal (paneer, carrot toppings) cheela",1],["Moong dal",5],["Chole rice",3],["Idli",6],["Handva",6],["Dhokla",6],["Beetroot potato cutlet",0],["Paneer paratha pinwheel",4],["Sattu porridge (dry fruits powder)",5],["Sprouted jowar, sweet potato halwa",5],["Rajgira aloo methi tikki",0],["Kheech (dates, almonds, makhana, elaichi)",5],["Quinoa, oats almonds premix",5],["Corn, bell pepper, paneer, cilantro, oats flour, makhana powder tikkis",0],["Sooji idli (poha, peas, carrot, beet)",6],["Potato nuggets (sattu, tomato, capsicum, makhana, almond, sesame topping) with mint dahi",0],["Idli shakshuka",3],["Lauki rava idli",6],["Roti (wheat flour, sattu, paneer, curd)",4],["Avocado roti",4],["Quinoa khichdi",3],["Dalia khichdi",5],["Idli bites (suji, poha, carrot, beet, peas, curd) and vaghar",6],["Lauki idli (rava, lauki, curd)",6],["High-protein roti (wheat flour, sattu, paneer, curd)",4],["Rajgira paratha (aloo, carrot, paneer, rajgira)",4],["Upma (curd, paneer paste)",5],["Dalia bites (potato, carrot, paneer)",0],
+["Red lentil pasta with tomato/spinach",2],["Whole-wheat broccoli cheese pasta with white bean puree",2],["Tomato paneer pasta",2],["White bean spinach pasta",2],["Vegetable macaroni",2],["Spinach ricotta lasagna",2],["Tofu vegetable noodles",2],["Lentil pasta soup",2],["Barilla Protein+ Stars",2],["Black bean cheese quesadilla",1],["Sweet potato paneer quesadilla",1],["Spinach cheese quesadilla",1],["Spinach paneer pancakes",1],["Sweet potato black bean patties",0],["Broccoli white bean bites",0],["Lentil vegetable patties",0],["Tofu vegetable rice",3],["Paneer vegetable pulao",3],["White bean vegetable risotto",3],["Lentil rice casserole",3],["Lentil shepherd's pie",5],["White bean vegetable stew",5],["Lentil vegetable soup",5],["Quinoa chickpea pilaf",5],["Paneer vegetable sandwich",4],["Hummus veggie wrap",4],["Mini whole-wheat pita pizza",4],["Mini homemade pizza with paneer/cheese/vegetables",4],["Soft spinach paneer gnocchi",2],["Moong dal vegetable dhokla",6],["Spinach paneer steamed bites",6],
+["Banana oat pancakes",1]
+].map(([name,cat])=>({name,meal:"lunch",category:CATS[cat],notes:"",custom:false}));
+const snackNames=[
+"Rajgira nuts ladoo","Khajur nuts ladoo","Banana, peanut butter, flaxseed muffins","Carrot muffins","Apple","Black bean brownies","Ragi brownies","Ragi muffins","Mamra/Cheerios peanut butter honey bars","Banana, nuts, chia shake","Chickpea muffins","Sweet potato muffins","Rajgira granola (puffed rajgira, almonds, walnuts, seeds, dark chocolate, yogurt, banana, peanut butter)","Avocado","Puri","Sev","Sukhdi",
+"Yogurt + mashed berries","Paneer bites","Hummus toast","Avocado toast","Sweet potato wedges","Mashed edamame","Cottage cheese + soft fruit","Apple cinnamon oatmeal bites","Zucchini/cheese muffins","Ricotta and fruit bowl","Soft tofu veggie bites","Fruit with finely ground nut powder","Banana chia shake",
+"Cheerios/mamra peanut butter bars","Banana oat pancakes","Apple cinnamon oatmeal bites","Zucchini cheese muffins","Yogurt and berry bowl","Cottage cheese and soft fruit","Hummus toast","Avocado toast","Sweet potato wedges","Soft tofu bites","Mashed edamame","Ricotta fruit bowl"
+];
+const BUILTIN=[...base,...snackNames.map(name=>({name,meal:"snack",category:"Snacks",notes:"",custom:false}))];
+BUILTIN.forEach((r,i)=>{r.id="builtin_"+i;});
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const KEY="littleBitesMealPlanner_v1";
+const WEEK_KEYS=["breakfast","morning","lunchCat","lunch","afternoon","dinnerCat","dinner"];
+let state={recipes:[],week:{}};
+function keyOf(r){return (String(r.name||"")+"|"+String(r.meal||"")+"|"+String(r.category||"")).toLowerCase();}
+/* Built-in recipes always come from the page itself; saved/imported data can only ADD custom recipes, never remove a built-in. */
+function mergeRecipes(saved){
+ const out=BUILTIN.map(r=>({...r}));
+ const seen=new Set(out.map(keyOf));
+ if(Array.isArray(saved)){
+  for(const r of saved){
+   if(!r||typeof r.name!=="string"||!r.name.trim())continue;
+   if(r.meal!=="lunch"&&r.meal!=="snack")continue;
+   const cat=r.meal==="snack"?"Snacks":(CATS.includes(r.category)?r.category:CATS[0]);
+   const item={id:(typeof r.id==="string"&&r.id)?r.id:("custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)),name:r.name,meal:r.meal,category:cat,notes:typeof r.notes==="string"?r.notes:"",custom:true};
+   const k=keyOf(item);
+   if(seen.has(k))continue;
+   seen.add(k);out.push(item);
+  }
+ }
+ return out;
+}
+function cleanWeek(w){
+ const out={};
+ if(w&&typeof w==="object"&&!Array.isArray(w)){
+  for(const d of DAYS){
+   const v=w[d];
+   if(v&&typeof v==="object"&&!Array.isArray(v)){
+    out[d]={};
+    for(const k of WEEK_KEYS){if(typeof v[k]==="string")out[d][k]=v[k];}
+    if(out[d].lunchCat&&!CATS.includes(out[d].lunchCat))out[d].lunchCat=CATS[0];
+    if(out[d].dinnerCat&&!CATS.includes(out[d].dinnerCat))out[d].dinnerCat=CATS[0];
+   }
+  }
+ }
+ return out;
+}
+function load(){
+ state={recipes:mergeRecipes(null),week:{}};
+ try{
+  const s=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(s&&typeof s==="object"){
+   state.recipes=mergeRecipes(s.recipes);
+   state.week=cleanWeek(s.week);
+  }
+ }catch(e){/* corrupted storage: fall back to built-ins and an empty week rather than a blank page */}
+}
+let saveTimer=null;
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(state));
+  const el=document.getElementById("saveStatus");
+  if(el){el.textContent="All changes saved on this device ✓";clearTimeout(saveTimer);saveTimer=setTimeout(()=>{el.textContent="";},2500);}
+ }catch(e){
+  const el=document.getElementById("saveStatus");
+  if(el)el.textContent="This browser could not save (storage unavailable). Export a backup to keep your plan.";
+ }
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function options(items,selected){return items.map(x=>`<option value="${esc(x)}" ${x===selected?"selected":""}>${esc(x)}</option>`).join("");}
+function recipesFor(meal,cat){return state.recipes.filter(r=>r.meal===meal&&(!cat||r.category===cat)).map(r=>r.name);}
+function ensureDay(d){if(!state.week[d])state.week[d]={breakfast:"Oatmeal",morning:"",lunchCat:CATS[0],lunch:"",afternoon:"",dinnerCat:CATS[0],dinner:""};return state.week[d];}
+function renderWeek(){
+ const host=document.getElementById("week");
+ host.innerHTML=DAYS.map(d=>{const v=ensureDay(d);const p=d.toLowerCase();return `<article class="day"><h3>${d}<span class="pill">Daily plan</span></h3><div class="daygrid">
+ <div class="field"><label for="${p}-breakfast">Breakfast</label><input id="${p}-breakfast" data-day="${d}" data-key="breakfast" value="${esc(v.breakfast||"Oatmeal")}"></div>
+ <div class="field"><label for="${p}-morning">Morning snack</label><select id="${p}-morning" data-day="${d}" data-key="morning"><option value="">Choose snack</option>${options(recipesFor("snack"),v.morning)}</select></div>
+ <div class="field"><label for="${p}-lunchcat">Lunch category</label><select id="${p}-lunchcat" data-day="${d}" data-key="lunchCat">${options(CATS,v.lunchCat)}</select></div>
+ <div class="field"><label for="${p}-lunch">Lunch recipe</label><select id="${p}-lunch" data-day="${d}" data-key="lunch"><option value="">Choose lunch</option>${options(recipesFor("lunch",v.lunchCat),v.lunch)}</select></div>
+ <div class="field"><label for="${p}-afternoon">Afternoon snack</label><select id="${p}-afternoon" data-day="${d}" data-key="afternoon"><option value="">Choose snack</option>${options(recipesFor("snack"),v.afternoon)}</select></div>
+ <div class="field"><label for="${p}-dinnercat">Dinner category</label><select id="${p}-dinnercat" data-day="${d}" data-key="dinnerCat">${options(CATS,v.dinnerCat)}</select></div>
+ <div class="field"><label for="${p}-dinner">Dinner recipe</label><select id="${p}-dinner" data-day="${d}" data-key="dinner"><option value="">Choose dinner</option>${options(recipesFor("lunch",v.dinnerCat),v.dinner)}</select></div>
+ </div></article>`}).join("");
+ host.querySelectorAll("[data-day]").forEach(el=>el.addEventListener("change",()=>{const d=el.dataset.day,k=el.dataset.key;const v=ensureDay(d);v[k]=el.value;if(k==="lunchCat")v.lunch="";if(k==="dinnerCat")v.dinner="";save();if(k==="lunchCat"||k==="dinnerCat")renderWeek();}));
+}
+function renderCategoryControls(){
+ const fm=document.getElementById("filterMeal"),fc=document.getElementById("filterCategory");
+ const prevMeal=fm.value,prevCat=fc.value;
+ fc.innerHTML='<option value="all">All categories</option>'+options([...CATS,"Snacks"],"");
+ if([...fc.options].some(o=>o.value===prevCat))fc.value=prevCat;
+ fm.value=[...fm.options].some(o=>o.value===prevMeal)?prevMeal:"all";
+ document.getElementById("newCategory").innerHTML=options(CATS,CATS[0]);
+}
+function renderLibrary(){
+ const meal=document.getElementById("filterMeal").value,cat=document.getElementById("filterCategory").value;
+ let list=state.recipes.filter(r=>(meal==="all"||r.meal===meal)&&(cat==="all"||r.category===cat));
+ document.getElementById("recipeCount").textContent=`${list.length} recipes shown · ${state.recipes.length} total`;
+ document.getElementById("libraryList").innerHTML=list.map((r)=>`<div class="recipe"><span>${esc(r.name)}<br><small class="small">${esc(r.meal==="snack"?"Snack":r.category)}${r.custom?" · Custom":""}</small>${r.notes?`<span class="recipe-notes">${esc(r.notes)}</span>`:""}</span>${r.custom?`<button class="warn" data-delete="${esc(r.id)}" aria-label="Delete ${esc(r.name)}">Delete</button>`:""}</div>`).join("");
+ document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{
+  const target=state.recipes.find(r=>r.id===b.dataset.delete);
+  if(!target)return;
+  if(confirm("Delete this custom recipe? Built-in recipes cannot be deleted.")){
+   state.recipes=state.recipes.filter(r=>r.id!==b.dataset.delete);
+   for(const d of DAYS){const v=state.week[d];if(!v)continue;for(const k of ["morning","lunch","afternoon","dinner"]){if(v[k]===target.name)v[k]="";}}
+   save();renderAll();
+  }
+ }));
+}
+function renderAll(){renderCategoryControls();renderWeek();renderLibrary();}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));}));
+document.getElementById("filterMeal").addEventListener("change",renderLibrary);
+document.getElementById("filterCategory").addEventListener("change",renderLibrary);
+function syncCategoryField(){const snack=document.getElementById("newMeal").value==="snack";document.getElementById("categoryField").style.display=snack?"none":"flex";}
+document.getElementById("newMeal").addEventListener("change",syncCategoryField);
+document.getElementById("addForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("newName").value.trim(),meal=document.getElementById("newMeal").value,category=meal==="snack"?"Snacks":document.getElementById("newCategory").value,notes=document.getElementById("newNotes").value.trim();if(!name)return;if(state.recipes.some(r=>r.name.toLowerCase()===name.toLowerCase()&&r.meal===meal&&r.category===category)){document.getElementById("addStatus").textContent="That recipe is already in this meal and category.";return;}state.recipes.push({id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,meal,category,notes,custom:true});save();e.target.reset();syncCategoryField();document.getElementById("addStatus").textContent="Recipe added. Your existing recipes were kept.";renderAll();});
+document.getElementById("clearWeekBtn").addEventListener("click",()=>{if(confirm("Clear all selections for the week? Your recipes stay in the library.")){state.week={};save();renderWeek();}});
+document.getElementById("printBtn").addEventListener("click",()=>window.print());
+document.getElementById("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="toddler-meal-planner-backup.json";a.click();URL.revokeObjectURL(a.href);});
+document.getElementById("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||typeof incoming!=="object"||!Array.isArray(incoming.recipes)||!incoming.week||typeof incoming.week!=="object"||Array.isArray(incoming.week))throw Error("bad backup");if(!confirm("Import this backup? It will replace the current saved weekly plan in this browser. Your built-in recipes are always kept, and custom recipes from the backup are added. Export a backup first if needed."))return;state={recipes:mergeRecipes(incoming.recipes),week:cleanWeek(incoming.week)};save();renderAll();alert("Backup imported.");}catch(err){alert("That file doesn't look like a valid meal planner backup.");}e.target.value="";});
+load();renderAll();
+})();
+</script>
+</body>
+</html>
