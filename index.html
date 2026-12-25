@@ -76,7 +76,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
 <button data-tab="adult">Family planner</button>
 <button data-tab="family">Family recipes</button>
 <button data-tab="library">Toddler recipes</button>
-<button data-tab="add">Add toddler recipe</button>
+<button data-tab="add">Add recipe</button>
 <button data-tab="guide">Safety &amp; nutrition</button>
 </div>
 <section id="planner" class="panel active">
@@ -97,13 +97,6 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
 <div class="card no-print"><h2>Family recipes</h2><p class="small">Your adult recipe ideas — the same list style as toddler recipes. Add your own below; additions only, nothing is deleted.</p><div class="grid">
 <div class="field"><label for="adultFilterCategory">Category</label><select id="adultFilterCategory"><option value="all">All categories</option></select></div>
 </div><p id="adultRecipeCount" class="small"></p><div id="adultLibraryList" class="recipe-list"></div></div>
-<div class="card no-print"><h2>Add a family recipe</h2><p class="small">Add your own idea without replacing or deleting anything already in the list.</p>
-<form id="adultAddForm" class="grid">
-<div class="field"><label for="adultNewName">Recipe name</label><input id="adultNewName" required maxlength="100" placeholder="e.g. Moong dal khichdi"></div>
-<div class="field"><label for="adultNewCategory">Category</label><select id="adultNewCategory"></select></div>
-<div class="field"><label for="adultNewNotes">Ingredients / notes (optional)</label><textarea id="adultNewNotes" placeholder="Add ingredients, preparation notes, or serving ideas"></textarea></div>
-<div class="actions"><button type="submit">Add family recipe</button></div>
-</form><p id="adultAddStatus" class="small" aria-live="polite"></p></div>
 </section>
 <section id="library" class="panel">
 <div class="card"><h2>Toddler recipe library</h2><div class="grid">
@@ -112,11 +105,13 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
 </div><p id="recipeCount" class="small"></p><div id="libraryList" class="recipe-list"></div></div>
 </section>
 <section id="add" class="panel">
-<div class="card"><h2>Add a toddler recipe</h2><p class="small">Add recipes without replacing or deleting anything already in your library.</p>
+<div class="card"><h2>Add a recipe</h2><p class="small">One form for everything — choose whether it goes to toddler recipes, family recipes, or both. Additions only; nothing already in your lists is replaced or deleted.</p>
 <form id="addForm" class="grid">
-<div class="field"><label for="newName">Recipe name</label><input id="newName" required maxlength="100" placeholder="e.g. Pumpkin paneer bites"></div>
-<div class="field"><label for="newMeal">Meal type</label><select id="newMeal"><option value="lunch">Lunch &amp; dinner</option><option value="snack">Snack</option></select></div>
-<div class="field" id="categoryField"><label for="newCategory">Category</label><select id="newCategory"></select></div>
+<div class="field"><label for="newDest">Add to</label><select id="newDest"><option value="toddler">Toddler recipes</option><option value="family">Family recipes</option><option value="both">Both toddler + family</option></select></div>
+<div class="field"><label for="newName">Recipe name</label><input id="newName" required maxlength="100" placeholder="e.g. Moong dal khichdi"></div>
+<div class="field" id="mealField"><label for="newMeal">Toddler meal type</label><select id="newMeal"><option value="lunch">Lunch &amp; dinner</option><option value="snack">Snack</option></select></div>
+<div class="field" id="categoryField"><label for="newCategory">Toddler category</label><select id="newCategory"></select></div>
+<div class="field" id="familyCategoryField"><label for="adultNewCategory">Family category</label><select id="adultNewCategory"></select></div>
 <div class="field"><label for="newNotes">Ingredients / notes (optional)</label><textarea id="newNotes" placeholder="Add ingredients, preparation notes, or serving ideas"></textarea></div>
 <div class="actions"><button type="submit">Add recipe</button></div>
 </form><p id="addStatus" class="small" aria-live="polite"></p></div>
@@ -354,11 +349,12 @@ function renderAll(){renderCategoryControls();renderWeek();renderAdultWeek();ren
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));}));
 document.getElementById("filterMeal").addEventListener("change",renderLibrary);
 document.getElementById("filterCategory").addEventListener("change",renderLibrary);
-function syncCategoryField(){const snack=document.getElementById("newMeal").value==="snack";document.getElementById("categoryField").style.display=snack?"none":"flex";}
+function syncCategoryField(){const dest=document.getElementById("newDest").value;const toddler=dest!=="family";const family=dest!=="toddler";const snack=document.getElementById("newMeal").value==="snack";document.getElementById("mealField").style.display=toddler?"flex":"none";document.getElementById("categoryField").style.display=(toddler&&!snack)?"flex":"none";document.getElementById("familyCategoryField").style.display=family?"flex":"none";}
 document.getElementById("newMeal").addEventListener("change",syncCategoryField);
-document.getElementById("addForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("newName").value.trim(),meal=document.getElementById("newMeal").value,category=meal==="snack"?"Snacks":document.getElementById("newCategory").value,notes=document.getElementById("newNotes").value.trim();if(!name)return;if(state.recipes.some(r=>r.name.toLowerCase()===name.toLowerCase()&&r.meal===meal&&r.category===category)){document.getElementById("addStatus").textContent="That recipe is already in this meal and category.";return;}state.recipes.push({id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,meal,category,notes,custom:true});save();e.target.reset();syncCategoryField();document.getElementById("addStatus").textContent="Recipe added. Your existing recipes were kept.";renderAll();});
+document.getElementById("newDest").addEventListener("change",syncCategoryField);
+syncCategoryField();
+document.getElementById("addForm").addEventListener("submit",e=>{e.preventDefault();const dest=document.getElementById("newDest").value,name=document.getElementById("newName").value.trim(),notes=document.getElementById("newNotes").value.trim(),status=document.getElementById("addStatus");if(!name)return;const added=[];if(dest!=="family"){const meal=document.getElementById("newMeal").value,category=meal==="snack"?"Snacks":document.getElementById("newCategory").value;if(state.recipes.some(r=>r.name.toLowerCase()===name.toLowerCase()&&r.meal===meal&&r.category===category)){status.textContent="That recipe is already in toddler recipes for this meal and category.";return;}state.recipes.push({id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,meal,category,notes,custom:true});added.push("toddler recipes");}if(dest!=="toddler"){const category=document.getElementById("adultNewCategory").value;if(adultRecipes().some(r=>r.name.toLowerCase()===name.toLowerCase()&&r.category===category)){if(!added.length){status.textContent="That recipe is already in family recipes in this category.";return;}}else{state.adultCustom.push({id:"adult_custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,category,notes,custom:true});added.push("family recipes");}}save();const keepDest=dest;e.target.reset();document.getElementById("newDest").value=keepDest;syncCategoryField();status.textContent="Added to "+added.join(" and ")+". Your existing recipes were kept.";renderAll();});
 document.getElementById("adultFilterCategory").addEventListener("change",renderAdultLibrary);
-document.getElementById("adultAddForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("adultNewName").value.trim(),category=document.getElementById("adultNewCategory").value,notes=document.getElementById("adultNewNotes").value.trim();if(!name)return;if(adultRecipes().some(r=>r.name.toLowerCase()===name.toLowerCase()&&r.category===category)){document.getElementById("adultAddStatus").textContent="That recipe is already in this category.";return;}state.adultCustom.push({id:"adult_custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,category,notes,custom:true});save();e.target.reset();document.getElementById("adultAddStatus").textContent="Adult recipe added. Your existing ideas were kept.";renderAdultWeek();renderAdultLibrary();});
 document.getElementById("clearAdultWeekBtn").addEventListener("click",()=>{if(confirm("Clear all adult lunch, dinner and note selections for the week? Your recipes stay in the list.")){for(const d of DAYS)state.adultWeek[d]={lunch:"",dinner:"",note:""};save();renderAdultWeek();}});
 document.getElementById("clearWeekBtn").addEventListener("click",()=>{if(confirm("Clear all selections for the week? Your recipes stay in the library.")){state.week={};save();renderWeek();}});
 document.getElementById("printBtn").addEventListener("click",()=>window.print());
