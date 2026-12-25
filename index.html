@@ -161,14 +161,16 @@ const snackNames=[
 const BUILTIN=[...base,...snackNames.map(name=>({name,meal:"snack",category:"Snacks",notes:"",custom:false}))];
 BUILTIN.forEach((r,i)=>{r.id="builtin_"+i;});
 /* ===== Adult planner (Krina's recipe list, Dec 22, 2026) ===== */
-const ADULT_CATS=["Rajasthani","Regular","Asian","Thai","Indian fusion","Mediterranean"];
+const ADULT_CATS=["Rajasthani","Regular","Asian","Thai","Indian fusion","Mediterranean","Soups"];
 const ADULT_BUILTIN=[
 ["Dal bati",0],["Katha dal rice",0],["Mogar dhokla",0],["Kheech",0],
 ["Dal rice",1],["Roti sabzi",1],["Curd rice",1],["Pulav",1],["Hakka noodles",1],["Schezwan fried rice",1],["Dabeli",1],["Vada pav",1],["Chole",1],["Rajma",1],["Green moong",1],["Black chana (kala chana)",1],["Paneer sabji naan",1],["Kheechu",1],["Uttapam (suji)",1],["Dosa",1],["Idli",1],["Dahi wada",1],["Handva",1],["Corn au gratin",1],["Avocado toast",1],["Pizza",1],["Bread pizza",1],["Coleslaw sandwich",1],["Burger",1],["Aloo paratha",1],["Besan chilla",1],["Dhokla",1],["Paneer paratha",1],["Pav bhaji",1],["Vermicelli",1],["Poha",1],["Murmura chaat",1],["Pani puri",1],["Bhel puri",1],["Ramen",1],["Puff",1],["Quesadilla",1],["Enchiladas",1],["Tostadas",1],["Tortilla pizza",1],["Pesto bread pizza",1],["Spinach wraps",1],["Quinoa pulav",1],["Quinoa dosa batter",1],["Quinoa bowl",1],["Kathi roll",1],
 ["Stir fry",2],["Noodles",2],["Rice paper",2],["Chilli potato",2],
 ["Thai noodles",3],["Red Thai curry",3],["Kutyonam",3],["Tom yum fried rice",3],["Tom yum soup",3],
 ["Cheese broccoli rice",4],
-["Falafel, pita, hummus",5]
+["Falafel, pita, hummus",5],
+["Sweet corn soup",6],["Tomato soup",6],["Almond broccoli soup",6],["Broccoli cheddar soup",6],["Mix veg soup",6],
+["Khandvi",1],["Subway sandwich",1]
 ].map(([name,cat],i)=>({id:"adult_builtin_"+i,name,category:ADULT_CATS[cat],notes:"",custom:false}));
 const DEFAULT_ADULT_WEEK={
  Monday:{lunch:"Rajma",dinner:"Vermicelli",note:"Toddler: rajma lunch (beans split/mashed, rice, ghee, lemon/tomato); paneer paratha pinwheel + yogurt dinner."},
