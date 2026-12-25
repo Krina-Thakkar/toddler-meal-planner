@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f5ef">
-<title>Toddler Meal Planner</title>
+<title>Family Meal Planner</title>
 <style>
 :root{--ink:#2f3a33;--muted:#71806f;--paper:#fff9f1;--card:#fff;--green:#4e7c5b;--green-dark:#3c6247;--green2:#e6f2e4;--peach:#fbe3cd;--peach-deep:#e8975a;--berry:#e58aa5;--butter:#f7df8e;--sky:#a8cbe0;--grape:#b7a6d9;--line:#eee0cf;--shadow:0 8px 28px rgba(120,84,40,.10);--shadow-sm:0 3px 12px rgba(120,84,40,.08)}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);background-image:radial-gradient(#f3e3cb 1.2px,transparent 1.2px);background-size:22px 22px;color:var(--ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
@@ -38,9 +38,10 @@ label{font-weight:700;font-size:12.5px;color:#5c6b58;text-transform:uppercase;le
 select,input,textarea{width:100%;border:1.5px solid #e7dcc4;border-radius:13px;padding:10px 12px;background:#fffdf8;color:var(--ink);font:inherit;font-size:16px;transition:border-color .15s ease,box-shadow .15s ease}
 select:focus,input:focus,textarea:focus{border-color:#9dc08f;box-shadow:0 0 0 3px rgba(157,192,143,.25);outline:none}
 textarea{min-height:80px;resize:vertical}
-.day{border:1px solid var(--line);border-top:7px solid var(--green);border-radius:18px;padding:15px;background:linear-gradient(180deg,#fffefb,#fff);box-shadow:var(--shadow-sm)}
-.day:nth-child(1){border-top-color:#e8975a}.day:nth-child(2){border-top-color:#e58aa5}.day:nth-child(3){border-top-color:#7fb069}.day:nth-child(4){border-top-color:#e9c46a}.day:nth-child(5){border-top-color:#6aa9c9}.day:nth-child(6){border-top-color:#b7a6d9}.day:nth-child(7){border-top-color:#e76f51}
-.day h3{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800}
+.day,.adult-day{border:1px solid var(--line);border-top:7px solid var(--green);border-radius:18px;padding:15px;background:linear-gradient(180deg,#fffefb,#fff);box-shadow:var(--shadow-sm)}
+.day:nth-child(1),.adult-day:nth-child(1){border-top-color:#e8975a}.day:nth-child(2),.adult-day:nth-child(2){border-top-color:#e58aa5}.day:nth-child(3),.adult-day:nth-child(3){border-top-color:#7fb069}.day:nth-child(4),.adult-day:nth-child(4){border-top-color:#e9c46a}.day:nth-child(5),.adult-day:nth-child(5){border-top-color:#6aa9c9}.day:nth-child(6),.adult-day:nth-child(6){border-top-color:#b7a6d9}.day:nth-child(7),.adult-day:nth-child(7){border-top-color:#e76f51}
+.day h3,.adult-day h3{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:800}
+.adult-note{min-height:62px}.rule-list{margin:8px 0;padding-left:20px}.rule-list li{margin-bottom:6px}
 .daygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .small{font-size:12.5px;color:var(--muted)}.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--green2);font-size:11px;font-weight:700;color:#3f6349;margin:2px 3px 2px 0}
 .recipe-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -55,38 +56,60 @@ textarea{min-height:80px;resize:vertical}
 #guide ul{padding-left:20px;margin:8px 0}#guide li{margin-bottom:7px}
 footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
 @media(max-width:700px){.grid,.daygrid,.recipe-list{grid-template-columns:1fr}.card{padding:15px}.wrap{padding:0 12px}.toolbar button{flex:1}.tabs{border-radius:18px;top:6px}.float-emoji{display:none}}
-@media print{header .toolbar,.tabs,.actions,button,.no-print,#saveStatus,.float-emoji,.hero-badges{display:none!important}.panel{display:none!important}#planner.panel{display:block!important}.card,.day{box-shadow:none;break-inside:avoid}body{background:white;background-image:none}header{padding:10px 0;border:0;background:none}}
+@media print{header .toolbar,.tabs,.actions,button,.no-print,#saveStatus,#adultSaveStatus,.float-emoji,.hero-badges{display:none!important}.panel{display:none!important}#planner.panel,#adult.panel{display:block!important}.card,.day,.adult-day{box-shadow:none;break-inside:avoid}body{background:white;background-image:none}header{padding:10px 0;border:0;background:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <span class="float-emoji" style="top:16px;right:6%">🥦</span><span class="float-emoji" style="top:64px;right:13%;animation-delay:1.2s">🍓</span><span class="float-emoji" style="top:10px;right:22%;animation-delay:2s">🥑</span><span class="float-emoji" style="top:78px;right:3%;animation-delay:.6s">🥕</span><span class="float-emoji" style="top:44px;right:30%;animation-delay:1.6s">🧀</span>
-<h1><span class="bites">Little Bites</span> · Weekly Meal Planner</h1>
-<p class="sub">A flexible, vegetarian meal planner for your toddler. Your recipes and weekly choices stay on this device.</p>
-<div class="hero-badges"><span>🥣 110 built-in recipes</span><span>🥬 Vegetarian</span><span>📅 Monday–Sunday</span><span>💾 Saves automatically</span></div>
+<h1><span class="bites">Little Bites</span> · Family Meal Planner</h1>
+<p class="sub">One kitchen, two plates: a flexible vegetarian planner for your toddler and both adults. Your recipes and weekly choices stay on this device.</p>
+<div class="hero-badges"><span>🥣 114 toddler recipes</span><span>🍽️ 62 adult ideas</span><span>🥬 Vegetarian</span><span>📅 Monday–Sunday</span><span>💾 Saves automatically</span></div>
 <div class="toolbar">
-<button id="printBtn">Print weekly plan</button><button class="secondary" id="exportBtn">Export backup</button>
+<button id="pdfBtn">Save week as PDF</button><button class="secondary" id="printBtn">Print weekly plan</button><button class="secondary" id="exportBtn">Export backup</button>
 <label class="btn secondary" for="importFile">Import backup</label><input id="importFile" type="file" accept="application/json" hidden>
 </div>
 </div></header>
 <main class="wrap">
 <div class="tabs">
-<button class="active" data-tab="planner">Weekly planner</button>
-<button data-tab="library">Recipe library</button>
-<button data-tab="add">Add a recipe</button>
+<button class="active" data-tab="planner">Toddler planner</button>
+<button data-tab="adult">Adult planner</button>
+<button data-tab="library">Toddler recipes</button>
+<button data-tab="add">Add toddler recipe</button>
 <button data-tab="guide">Safety &amp; nutrition</button>
 </div>
 <section id="planner" class="panel active">
-<div class="card"><div class="card-head"><div><h2>Your week</h2><p class="small">Breakfast is shown as oatmeal by default — tap to change it for any day. Choose snacks and lunch/dinner recipes for each day. Changes save automatically in this browser.</p></div><button class="secondary no-print" id="clearWeekBtn" type="button">Clear week</button></div><p id="saveStatus" class="small success" aria-live="polite"></p><div id="week" class="grid"></div></div>
+<div class="card"><div class="card-head"><div><h2>Toddler week</h2><p class="small">Breakfast is shown as oatmeal by default — tap to change it for any day. Choose snacks and lunch/dinner recipes for each day. Changes save automatically in this browser.</p></div><button class="secondary no-print" id="clearWeekBtn" type="button">Clear week</button></div><p id="saveStatus" class="small success" aria-live="polite"></p><div id="week" class="grid"></div></div>
+</section>
+<section id="adult" class="panel">
+<div class="card"><div class="card-head"><div><h2>Adult week</h2><p class="small">Lunch and dinner for you and your husband, prefilled from this week's family plan. Change any day; the note is for the shared-prep or toddler adaptation. Changes save automatically in this browser.</p></div><button class="secondary no-print" id="clearAdultWeekBtn" type="button">Clear adult week</button></div><p id="adultSaveStatus" class="small success" aria-live="polite"></p><div id="adultWeek" class="grid"></div></div>
+<div class="card no-print"><h2>Family rules</h2>
+<ul class="rule-list">
+<li><strong>One shared pot when possible:</strong> take the toddler portion out before extra salt, chilli and butter; add paneer, yogurt, dal or another protein anchor when the adult dish is light.</li>
+<li><strong>Pulses at toddler lunch:</strong> at least twice a week — another pulse on Wednesday, kala chana on Sundays only. Dinner pulses can make him gassy before sleep.</li>
+<li><strong>Fresh-first:</strong> a day in the fridge is fine; freezing extra dal or pulses sometimes is fine too. A morning Instant Pot boil can cover the day's dal, pulse and rice.</li>
+<li><strong>Seeds &amp; nut powder:</strong> pumpkin, sunflower and watermelon seeds, flax, roasted sesame, cashew, pistachio, almond and walnut — fine powder for the toddler, never whole nuts or seeds.</li>
+<li><strong>Adult-only is fine sometimes:</strong> pani puri, chaats, schezwan, chilli potato, ramen and puff; cook his small fresh meal separately those days.</li>
+</ul></div>
+<div class="card no-print"><h2>Adult recipe ideas</h2><div class="grid">
+<div class="field"><label for="adultFilterCategory">Category</label><select id="adultFilterCategory"><option value="all">All categories</option></select></div>
+</div><p id="adultRecipeCount" class="small"></p><div id="adultLibraryList" class="recipe-list"></div></div>
+<div class="card no-print"><h2>Add an adult recipe</h2><p class="small">Add your own idea without replacing or deleting anything already in the list.</p>
+<form id="adultAddForm" class="grid">
+<div class="field"><label for="adultNewName">Recipe name</label><input id="adultNewName" required maxlength="100" placeholder="e.g. Moong dal khichdi"></div>
+<div class="field"><label for="adultNewCategory">Category</label><select id="adultNewCategory"></select></div>
+<div class="field"><label for="adultNewNotes">Ingredients / notes (optional)</label><textarea id="adultNewNotes" placeholder="Add ingredients, preparation notes, or serving ideas"></textarea></div>
+<div class="actions"><button type="submit">Add adult recipe</button></div>
+</form><p id="adultAddStatus" class="small" aria-live="polite"></p></div>
 </section>
 <section id="library" class="panel">
-<div class="card"><h2>Recipe library</h2><div class="grid">
+<div class="card"><h2>Toddler recipe library</h2><div class="grid">
 <div class="field"><label for="filterMeal">Meal type</label><select id="filterMeal"><option value="all">All</option><option value="lunch">Lunch &amp; dinner</option><option value="snack">Snacks</option></select></div>
 <div class="field"><label for="filterCategory">Category</label><select id="filterCategory"><option value="all">All categories</option></select></div>
 </div><p id="recipeCount" class="small"></p><div id="libraryList" class="recipe-list"></div></div>
 </section>
 <section id="add" class="panel">
-<div class="card"><h2>Add your own recipe</h2><p class="small">Add recipes without replacing or deleting anything already in your library.</p>
+<div class="card"><h2>Add a toddler recipe</h2><p class="small">Add recipes without replacing or deleting anything already in your library.</p>
 <form id="addForm" class="grid">
 <div class="field"><label for="newName">Recipe name</label><input id="newName" required maxlength="100" placeholder="e.g. Pumpkin paneer bites"></div>
 <div class="field"><label for="newMeal">Meal type</label><select id="newMeal"><option value="lunch">Lunch &amp; dinner</option><option value="snack">Snack</option></select></div>
@@ -111,7 +134,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
 <li>General reference targets for ages 1–3 are protein 13 g, iron 7 mg, calcium 700 mg, vitamin D 600 IU, and fibre about 19 g per day. These are daily reference values, not targets for each meal.</li>
 <li>Exact nutrient totals depend on ingredient quantities and brands. Ask your pediatrician about iron screening and vitamin-D supplementation when appropriate.</li>
 </ul><p class="small">This is general information, not individualized medical advice. Follow your pediatrician's guidance for your child.</p></div>
-<div class="card"><h2>How your data is stored</h2><p>Your weekly plan and custom recipes are saved in this browser's local storage. They are not sent to a server. Use Export backup to save a copy before changing devices or clearing browser data. Built-in recipes are part of the page itself, so they can never be lost — if a backup or an older saved copy is missing any of them, they are restored automatically.</p></div>
+<div class="card"><h2>How your data is stored</h2><p>Your toddler and adult weekly plans and custom recipes are saved in this browser's local storage. They are not sent to a server. Use Export backup to save a copy before changing devices or clearing browser data. Built-in recipes are part of the page itself, so they can never be lost — if a backup or an older saved copy is missing any of them, they are restored automatically.</p></div>
 </section>
 </main><footer>Made for flexible family meal planning · No account, subscription, or external libraries required.</footer>
 <script>
@@ -129,20 +152,39 @@ const CATS=[
 ];
 const base=[
 ["Sooji uttapam with veggies",1],["Besan spinach chilla",1],["Khandvi bites",6],["Daliya/quinoa paneer potato tots",0],["Sweet potato broccoli cheese tots",0],["Rajgira with veggies lapta",5],["Sooji with veggies upma",5],["Aloo paratha",4],["Moong dal (paneer, carrot toppings) cheela",1],["Moong dal",5],["Chole rice",3],["Idli",6],["Handva",6],["Dhokla",6],["Beetroot potato cutlet",0],["Paneer paratha pinwheel",4],["Sattu porridge (dry fruits powder)",5],["Sprouted jowar, sweet potato halwa",5],["Rajgira aloo methi tikki",0],["Kheech (dates, almonds, makhana, elaichi)",5],["Quinoa, oats almonds premix",5],["Corn, bell pepper, paneer, cilantro, oats flour, makhana powder tikkis",0],["Sooji idli (poha, peas, carrot, beet)",6],["Potato nuggets (sattu, tomato, capsicum, makhana, almond, sesame topping) with mint dahi",0],["Idli shakshuka",3],["Lauki rava idli",6],["Roti (wheat flour, sattu, paneer, curd)",4],["Avocado roti",4],["Quinoa khichdi",3],["Dalia khichdi",5],["Idli bites (suji, poha, carrot, beet, peas, curd) and vaghar",6],["Lauki idli (rava, lauki, curd)",6],["High-protein roti (wheat flour, sattu, paneer, curd)",4],["Rajgira paratha (aloo, carrot, paneer, rajgira)",4],["Upma (curd, paneer paste)",5],["Dalia bites (potato, carrot, paneer)",0],
-["Red lentil pasta with tomato/spinach",2],["Whole-wheat broccoli cheese pasta with white bean puree",2],["Tomato paneer pasta",2],["White bean spinach pasta",2],["Vegetable macaroni",2],["Spinach ricotta lasagna",2],["Tofu vegetable noodles",2],["Lentil pasta soup",2],["Barilla Protein+ Stars",2],["Black bean cheese quesadilla",1],["Sweet potato paneer quesadilla",1],["Spinach cheese quesadilla",1],["Spinach paneer pancakes",1],["Sweet potato black bean patties",0],["Broccoli white bean bites",0],["Lentil vegetable patties",0],["Tofu vegetable rice",3],["Paneer vegetable pulao",3],["White bean vegetable risotto",3],["Lentil rice casserole",3],["Lentil shepherd's pie",5],["White bean vegetable stew",5],["Lentil vegetable soup",5],["Quinoa chickpea pilaf",5],["Paneer vegetable sandwich",4],["Hummus veggie wrap",4],["Mini whole-wheat pita pizza",4],["Mini homemade pizza with paneer/cheese/vegetables",4],["Soft spinach paneer gnocchi",2],["Moong dal vegetable dhokla",6],["Spinach paneer steamed bites",6],
+["Red lentil pasta with tomato/spinach",2],["Whole-wheat broccoli cheese pasta with white bean puree",2],["Tomato paneer pasta",2],["White bean spinach pasta",2],["Vegetable macaroni",2],["Spinach ricotta lasagna",2],["Tofu vegetable noodles",2],["Lentil pasta soup",2],["Barilla Protein+ Stars",2],["Black bean cheese quesadilla",1],["Sweet potato paneer quesadilla",1],["Spinach cheese quesadilla",1],["Spinach paneer pancakes",1],["Sweet potato black bean patties",0],["Broccoli white bean bites",0],["Lentil vegetable patties",0],["Tofu vegetable rice",3],["Paneer vegetable pulao",3],["White bean vegetable risotto",3],["Lentil rice casserole",3],["Lentil shepherd's pie",5],["White bean vegetable stew",5],["Lentil vegetable soup",5],["Quinoa chickpea pilaf",5],["Paneer vegetable sandwich",4],["Hummus veggie wrap",4],["Mini whole-wheat pita pizza",4],["Mini homemade pizza with paneer/cheese/vegetables",4],["Soft spinach paneer gnocchi",2],["Pasta in masoor dal tomato sauce",2,"1/4 cup red (masoor) dal + 1 tomato + carrot, turmeric and cumin, cooked soft about 15 min, blended smooth with 1 tsp ghee or olive oil; thin with pasta water. About 6-7g protein per toddler portion; tomato vitamin C helps iron absorb. Take his portion out before salting. Freezes well in small portions."],["Pasta in white sauce with paneer and peas",2,"1 tbsp butter or ghee + 1 tbsp wheat flour, cook 1 min, slowly add 1 cup whole milk, stir till thick. Stir in grated paneer and peas for protein - sauce alone is about 2-2.5g per portion, paneer adds about 3-4g. A fat and calcium sauce; take his portion out before salting."],["Pasta in purple cabbage sauce",2,"Simmer chopped purple cabbage till fully soft, about 10 min, blend with a splash of pasta water + 1 tsp ghee or oil and paneer, Greek yogurt or soaked cashews - the protein add-in is essential, cabbage alone has almost none. Start with a small portion (can be gassy). Skip lemon to keep it purple."],["Moong dal vegetable dhokla",6],["Spinach paneer steamed bites",6],
 ["Banana oat pancakes",1]
-].map(([name,cat])=>({name,meal:"lunch",category:CATS[cat],notes:"",custom:false}));
+].map(([name,cat,notes])=>({name,meal:"lunch",category:CATS[cat],notes:notes||"",custom:false}));
 const snackNames=[
 "Rajgira nuts ladoo","Khajur nuts ladoo","Banana, peanut butter, flaxseed muffins","Carrot muffins","Apple","Black bean brownies","Ragi brownies","Ragi muffins","Mamra/Cheerios peanut butter honey bars","Banana, nuts, chia shake","Chickpea muffins","Sweet potato muffins","Rajgira granola (puffed rajgira, almonds, walnuts, seeds, dark chocolate, yogurt, banana, peanut butter)","Avocado","Puri","Sev","Sukhdi",
-"Yogurt + mashed berries","Paneer bites","Hummus toast","Avocado toast","Sweet potato wedges","Mashed edamame","Cottage cheese + soft fruit","Apple cinnamon oatmeal bites","Zucchini/cheese muffins","Ricotta and fruit bowl","Soft tofu veggie bites","Fruit with finely ground nut powder","Banana chia shake",
+"Yogurt + mashed berries","Paneer bites","String cheese","Hummus toast","Avocado toast","Sweet potato wedges","Mashed edamame","Cottage cheese + soft fruit","Apple cinnamon oatmeal bites","Zucchini/cheese muffins","Ricotta and fruit bowl","Soft tofu veggie bites","Fruit with finely ground nut powder","Banana chia shake",
 "Cheerios/mamra peanut butter bars","Banana oat pancakes","Apple cinnamon oatmeal bites","Zucchini cheese muffins","Yogurt and berry bowl","Cottage cheese and soft fruit","Hummus toast","Avocado toast","Sweet potato wedges","Soft tofu bites","Mashed edamame","Ricotta fruit bowl"
 ];
 const BUILTIN=[...base,...snackNames.map(name=>({name,meal:"snack",category:"Snacks",notes:"",custom:false}))];
 BUILTIN.forEach((r,i)=>{r.id="builtin_"+i;});
+/* ===== Adult planner (Krina's recipe list, Dec 22, 2026) ===== */
+const ADULT_CATS=["Rajasthani","Regular","Asian","Thai","Indian fusion","Mediterranean"];
+const ADULT_BUILTIN=[
+["Dal bati",0],["Katha dal rice",0],["Mogar dhokla",0],["Kheech",0],
+["Dal rice",1],["Roti sabzi",1],["Curd rice",1],["Pulav",1],["Hakka noodles",1],["Schezwan fried rice",1],["Dabeli",1],["Vada pav",1],["Chole",1],["Rajma",1],["Green moong",1],["Black chana (kala chana)",1],["Paneer sabji naan",1],["Kheechu",1],["Uttapam (suji)",1],["Dosa",1],["Idli",1],["Dahi wada",1],["Handva",1],["Corn au gratin",1],["Avocado toast",1],["Pizza",1],["Bread pizza",1],["Coleslaw sandwich",1],["Burger",1],["Aloo paratha",1],["Besan chilla",1],["Dhokla",1],["Paneer paratha",1],["Pav bhaji",1],["Vermicelli",1],["Poha",1],["Murmura chaat",1],["Pani puri",1],["Bhel puri",1],["Ramen",1],["Puff",1],["Quesadilla",1],["Enchiladas",1],["Tostadas",1],["Tortilla pizza",1],["Pesto bread pizza",1],["Spinach wraps",1],["Quinoa pulav",1],["Quinoa dosa batter",1],["Quinoa bowl",1],["Kathi roll",1],
+["Stir fry",2],["Noodles",2],["Rice paper",2],["Chilli potato",2],
+["Thai noodles",3],["Red Thai curry",3],["Kutyonam",3],["Tom yum fried rice",3],["Tom yum soup",3],
+["Cheese broccoli rice",4],
+["Falafel, pita, hummus",5]
+].map(([name,cat],i)=>({id:"adult_builtin_"+i,name,category:ADULT_CATS[cat],notes:"",custom:false}));
+const DEFAULT_ADULT_WEEK={
+ Monday:{lunch:"Rajma",dinner:"Vermicelli",note:"Toddler: rajma lunch (beans split/mashed, rice, ghee, lemon/tomato); paneer paratha pinwheel + yogurt dinner."},
+ Tuesday:{lunch:"Green moong",dinner:"Hakka noodles",note:"Toddler pulse at lunch. Dinner noodles plain and soft with tofu/paneer; chilli and schezwan at the table for adults."},
+ Wednesday:{lunch:"Green moong",dinner:"Handva",note:"Wednesday pulse at lunch (not kala chana). Toddler: green moong + soft rice + ghee + tomato/lemon; soft handva + yogurt dinner."},
+ Thursday:{lunch:"Dal rice",dinner:"Kathi roll",note:"Toddler: same dal + soft rice + ghee at lunch; deconstructed kathi roll dinner (soft roti, paneer/veg filling, yogurt dip)."},
+ Friday:{lunch:"Chole",dinner:"Dabeli",note:"Toddler: chole lunch mashed/split with tomato. Dabeli deconstructed if shared (soft pav + mashed potato, no spicy chutney); spinach paneer pancakes dinner."},
+ Saturday:{lunch:"Quinoa pulav",dinner:"Quesadilla",note:"Toddler: quinoa khichdi + yogurt lunch; sweet potato paneer quesadilla dinner."},
+ Sunday:{lunch:"Black chana (kala chana)",dinner:"Paneer sabji naan",note:"Sunday kala chana lunch for everyone; toddler portion mashed/split with soft rice, ghee and tomato/lemon. Paneer dinner with soft roti for him."}
+};
 const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const KEY="littleBitesMealPlanner_v1";
 const WEEK_KEYS=["breakfast","morning","lunchCat","lunch","afternoon","dinnerCat","dinner"];
-let state={recipes:[],week:{}};
+let state={recipes:[],week:{},adultCustom:[],adultWeek:{}};
 function keyOf(r){return (String(r.name||"")+"|"+String(r.meal||"")+"|"+String(r.category||"")).toLowerCase();}
 /* Built-in recipes always come from the page itself; saved/imported data can only ADD custom recipes, never remove a built-in. */
 function mergeRecipes(saved){
@@ -176,13 +218,41 @@ function cleanWeek(w){
  }
  return out;
 }
+function cleanAdultCustom(saved){
+ const out=[];const seen=new Set(ADULT_BUILTIN.map(r=>(r.name+"|"+r.category).toLowerCase()));
+ if(Array.isArray(saved)){
+  for(const r of saved){
+   if(!r||typeof r.name!=="string"||!r.name.trim())continue;
+   const category=ADULT_CATS.includes(r.category)?r.category:"Regular";
+   const item={id:(typeof r.id==="string"&&r.id)?r.id:("adult_custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)),name:r.name,category,notes:typeof r.notes==="string"?r.notes:"",custom:true};
+   const k=(item.name+"|"+item.category).toLowerCase();
+   if(seen.has(k))continue;
+   seen.add(k);out.push(item);
+  }
+ }
+ return out;
+}
+function cleanAdultWeek(w){
+ const out={};
+ for(const d of DAYS){
+  const v=w&&typeof w==="object"&&!Array.isArray(w)?w[d]:null;
+  if(v&&typeof v==="object"&&!Array.isArray(v)){
+   out[d]={lunch:typeof v.lunch==="string"?v.lunch:"",dinner:typeof v.dinner==="string"?v.dinner:"",note:typeof v.note==="string"?v.note:""};
+  }else{
+   out[d]={...DEFAULT_ADULT_WEEK[d]};
+  }
+ }
+ return out;
+}
 function load(){
- state={recipes:mergeRecipes(null),week:{}};
+ state={recipes:mergeRecipes(null),week:{},adultCustom:[],adultWeek:cleanAdultWeek(null)};
  try{
   const s=JSON.parse(localStorage.getItem(KEY)||"null");
   if(s&&typeof s==="object"){
    state.recipes=mergeRecipes(s.recipes);
    state.week=cleanWeek(s.week);
+   state.adultCustom=cleanAdultCustom(s.adultCustom);
+   state.adultWeek=cleanAdultWeek(s.adultWeek);
   }
  }catch(e){/* corrupted storage: fall back to built-ins and an empty week rather than a blank page */}
 }
@@ -190,11 +260,11 @@ let saveTimer=null;
 function save(){
  try{
   localStorage.setItem(KEY,JSON.stringify(state));
-  const el=document.getElementById("saveStatus");
-  if(el){el.textContent="All changes saved on this device ✓";clearTimeout(saveTimer);saveTimer=setTimeout(()=>{el.textContent="";},2500);}
+  const els=[document.getElementById("saveStatus"),document.getElementById("adultSaveStatus")].filter(Boolean);
+  els.forEach(el=>{el.textContent="All changes saved on this device ✓";});
+  clearTimeout(saveTimer);saveTimer=setTimeout(()=>{els.forEach(el=>{el.textContent="";});},2500);
  }catch(e){
-  const el=document.getElementById("saveStatus");
-  if(el)el.textContent="This browser could not save (storage unavailable). Export a backup to keep your plan.";
+  [document.getElementById("saveStatus"),document.getElementById("adultSaveStatus")].filter(Boolean).forEach(el=>{el.textContent="This browser could not save (storage unavailable). Export a backup to keep your plan.";});
  }
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -237,17 +307,127 @@ function renderLibrary(){
   }
  }));
 }
-function renderAll(){renderCategoryControls();renderWeek();renderLibrary();}
+function adultRecipes(){return [...ADULT_BUILTIN,...state.adultCustom];}
+function ensureAdultDay(d){if(!state.adultWeek[d])state.adultWeek[d]={...DEFAULT_ADULT_WEEK[d]};return state.adultWeek[d];}
+function adultOptions(selected){
+ let html='<option value="">Choose recipe</option>';
+ for(const cat of ADULT_CATS){
+  const items=adultRecipes().filter(r=>r.category===cat);
+  if(items.length)html+=`<optgroup label="${esc(cat)}">${options(items.map(r=>r.name),selected)}</optgroup>`;
+ }
+ return html;
+}
+function renderAdultWeek(){
+ const host=document.getElementById("adultWeek");
+ host.innerHTML=DAYS.map(d=>{const v=ensureAdultDay(d);const p="adult-"+d.toLowerCase();return `<article class="adult-day"><h3>${d}<span class="pill">Adults</span></h3><div class="daygrid">
+ <div class="field"><label for="${p}-lunch">Adult lunch</label><select id="${p}-lunch" data-adult-day="${d}" data-adult-key="lunch">${adultOptions(v.lunch)}</select></div>
+ <div class="field"><label for="${p}-dinner">Adult dinner</label><select id="${p}-dinner" data-adult-day="${d}" data-adult-key="dinner">${adultOptions(v.dinner)}</select></div>
+ <div class="field" style="grid-column:1/-1"><label for="${p}-note">Shared prep / toddler note</label><textarea class="adult-note" id="${p}-note" data-adult-day="${d}" data-adult-key="note">${esc(v.note||"")}</textarea></div>
+ </div></article>`}).join("");
+ host.querySelectorAll("[data-adult-day]").forEach(el=>el.addEventListener("change",()=>{const v=ensureAdultDay(el.dataset.adultDay);v[el.dataset.adultKey]=el.value;save();}));
+}
+function renderAdultLibrary(){
+ const fc=document.getElementById("adultFilterCategory");
+ const prev=fc.value;
+ fc.innerHTML='<option value="all">All categories</option>'+options(ADULT_CATS,"");
+ if([...fc.options].some(o=>o.value===prev))fc.value=prev;
+ document.getElementById("adultNewCategory").innerHTML=options(ADULT_CATS,ADULT_CATS[1]);
+ const cat=fc.value;
+ const all=adultRecipes();
+ const list=all.filter(r=>cat==="all"||r.category===cat);
+ document.getElementById("adultRecipeCount").textContent=`${list.length} ideas shown · ${all.length} total`;
+ document.getElementById("adultLibraryList").innerHTML=list.map(r=>`<div class="recipe"><span>${esc(r.name)}<br><small class="small">${esc(r.category)}${r.custom?" · Custom":""}</small>${r.notes?`<span class="recipe-notes">${esc(r.notes)}</span>`:""}</span>${r.custom?`<button class="warn" data-adult-delete="${esc(r.id)}" aria-label="Delete ${esc(r.name)}">Delete</button>`:""}</div>`).join("");
+ document.querySelectorAll("[data-adult-delete]").forEach(b=>b.addEventListener("click",()=>{
+  const target=state.adultCustom.find(r=>r.id===b.dataset.adultDelete);
+  if(!target)return;
+  if(confirm("Delete this custom adult recipe? Built-in ideas cannot be deleted.")){
+   state.adultCustom=state.adultCustom.filter(r=>r.id!==b.dataset.adultDelete);
+   for(const d of DAYS){const v=ensureAdultDay(d);if(v.lunch===target.name)v.lunch="";if(v.dinner===target.name)v.dinner="";}
+   save();renderAdultWeek();renderAdultLibrary();
+  }
+ }));
+}
+function renderAll(){renderCategoryControls();renderWeek();renderAdultWeek();renderAdultLibrary();renderLibrary();}
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.tab));}));
 document.getElementById("filterMeal").addEventListener("change",renderLibrary);
 document.getElementById("filterCategory").addEventListener("change",renderLibrary);
 function syncCategoryField(){const snack=document.getElementById("newMeal").value==="snack";document.getElementById("categoryField").style.display=snack?"none":"flex";}
 document.getElementById("newMeal").addEventListener("change",syncCategoryField);
 document.getElementById("addForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("newName").value.trim(),meal=document.getElementById("newMeal").value,category=meal==="snack"?"Snacks":document.getElementById("newCategory").value,notes=document.getElementById("newNotes").value.trim();if(!name)return;if(state.recipes.some(r=>r.name.toLowerCase()===name.toLowerCase()&&r.meal===meal&&r.category===category)){document.getElementById("addStatus").textContent="That recipe is already in this meal and category.";return;}state.recipes.push({id:"custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,meal,category,notes,custom:true});save();e.target.reset();syncCategoryField();document.getElementById("addStatus").textContent="Recipe added. Your existing recipes were kept.";renderAll();});
+document.getElementById("adultFilterCategory").addEventListener("change",renderAdultLibrary);
+document.getElementById("adultAddForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("adultNewName").value.trim(),category=document.getElementById("adultNewCategory").value,notes=document.getElementById("adultNewNotes").value.trim();if(!name)return;if(adultRecipes().some(r=>r.name.toLowerCase()===name.toLowerCase()&&r.category===category)){document.getElementById("adultAddStatus").textContent="That recipe is already in this category.";return;}state.adultCustom.push({id:"adult_custom_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name,category,notes,custom:true});save();e.target.reset();document.getElementById("adultAddStatus").textContent="Adult recipe added. Your existing ideas were kept.";renderAdultWeek();renderAdultLibrary();});
+document.getElementById("clearAdultWeekBtn").addEventListener("click",()=>{if(confirm("Clear all adult lunch, dinner and note selections for the week? Your recipes stay in the list.")){for(const d of DAYS)state.adultWeek[d]={lunch:"",dinner:"",note:""};save();renderAdultWeek();}});
 document.getElementById("clearWeekBtn").addEventListener("click",()=>{if(confirm("Clear all selections for the week? Your recipes stay in the library.")){state.week={};save();renderWeek();}});
 document.getElementById("printBtn").addEventListener("click",()=>window.print());
-document.getElementById("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="toddler-meal-planner-backup.json";a.click();URL.revokeObjectURL(a.href);});
-document.getElementById("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||typeof incoming!=="object"||!Array.isArray(incoming.recipes)||!incoming.week||typeof incoming.week!=="object"||Array.isArray(incoming.week))throw Error("bad backup");if(!confirm("Import this backup? It will replace the current saved weekly plan in this browser. Your built-in recipes are always kept, and custom recipes from the backup are added. Export a backup first if needed."))return;state={recipes:mergeRecipes(incoming.recipes),week:cleanWeek(incoming.week)};save();renderAll();alert("Backup imported.");}catch(err){alert("That file doesn't look like a valid meal planner backup.");}e.target.value="";});
+document.getElementById("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="family-meal-planner-backup.json";a.click();URL.revokeObjectURL(a.href);});
+document.getElementById("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!incoming||typeof incoming!=="object"||!Array.isArray(incoming.recipes)||!incoming.week||typeof incoming.week!=="object"||Array.isArray(incoming.week))throw Error("bad backup");if(!confirm("Import this backup? It will replace the current saved weekly plan in this browser. Your built-in recipes are always kept, and custom recipes from the backup are added. Export a backup first if needed."))return;state={recipes:mergeRecipes(incoming.recipes),week:cleanWeek(incoming.week),adultCustom:cleanAdultCustom(incoming.adultCustom),adultWeek:cleanAdultWeek(incoming.adultWeek)};save();renderAll();alert("Backup imported.");}catch(err){alert("That file doesn't look like a valid meal planner backup.");}e.target.value="";});
+/* ===== Save week as PDF (generated on-device, no libraries) ===== */
+function pdfEscape(t){return String(t).replace(/[^\x20-\x7E]/g,"-").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function wrapText(t,max){const words=String(t).split(/\s+/).filter(Boolean);const lines=[];let cur="";for(const w of words){if((cur+" "+w).trim().length>max){if(cur)lines.push(cur);cur=w;}else{cur=(cur+" "+w).trim();}}if(cur)lines.push(cur);return lines.length?lines:[""];}
+function buildWeekPdf(){
+ const now=new Date();
+ const monday=new Date(now);const dow=(now.getDay()+6)%7;monday.setDate(now.getDate()-dow);
+ const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+ const fmt=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+ const meals=[["breakfast","Breakfast"],["morning","Morning snack"],["lunch","Lunch"],["afternoon","Afternoon snack"],["dinner","Dinner"]];
+ const blocks=[];
+ blocks.push([["Little Bites - Family Meal Plan",20,true],["Week of "+fmt(monday)+" to "+fmt(sunday),12,false],["",12,false]]);
+ for(const d of DAYS){
+  const v=ensureDay(d);const block=[[d,15,true]];
+  for(const [k,label] of meals){
+   const val=(v[k]||"").trim()||"-";
+   wrapText(label+": "+val,78).forEach((ln,i)=>block.push([(i===0?"  ":"    ")+ln,12,false]));
+  }
+  const av=ensureAdultDay(d);
+  for(const [label,val] of [["Adult lunch",av.lunch],["Adult dinner",av.dinner],["Shared prep / toddler note",av.note]]){
+   wrapText(label+": "+((val||"").trim()||"-"),78).forEach((ln,i)=>block.push([(i===0?"  ":"    ")+ln,12,false]));
+  }
+  block.push(["",12,false]);blocks.push(block);
+ }
+ blocks.push([["Made with Little Bites Family Meal Planner",10,false]]);
+ // Lay out pages (US Letter 612x792, margins 54); keep each day together
+ const pages=[];let page=[],y=738;
+ for(const block of blocks){
+  const bh=block.reduce((a,r)=>a+r[1]+7,0);
+  if(y-bh<54&&page.length){pages.push(page);page=[];y=738;}
+  for(const [text,size,bold] of block){if(text)page.push({text,size,bold,y});y-=size+7;}
+ }
+ pages.push(page);
+ // Build PDF objects
+ const objs=[];
+ const addObj=body=>{objs.push(body);return objs.length;};
+ const fontReg=addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+ const fontBold=addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+ const pageIds=[];
+ for(const pg of pages){
+  let stream="";
+  for(const ln of pg){stream+="BT /"+(ln.bold?"F2":"F1")+" "+ln.size+" Tf 54 "+ln.y+" Td ("+pdfEscape(ln.text)+") Tj ET\n";}
+  const contentId=addObj("<< /Length "+stream.length+" >>\nstream\n"+stream+"endstream");
+  const pageId=addObj("<< /Type /Page /Parent PAGES_REF /MediaBox [0 0 612 792] /Contents "+contentId+" 0 R /Resources << /Font << /F1 "+fontReg+" 0 R /F2 "+fontBold+" 0 R >> >> >>");
+  pageIds.push(pageId);
+ }
+ const pagesId=addObj("<< /Type /Pages /Kids ["+pageIds.map(i=>i+" 0 R").join(" ")+"] /Count "+pageIds.length+" >>");
+ const catalogId=addObj("<< /Type /Catalog /Pages "+pagesId+" 0 R >>");
+ for(let i=0;i<objs.length;i++)objs[i]=objs[i].replace("PAGES_REF",pagesId+" 0 R");
+ let pdf="%PDF-1.4\n";const offsets=[];
+ objs.forEach((body,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+body+"\nendobj\n";});
+ const xref=pdf.length;
+ pdf+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+ for(const o of offsets)pdf+=String(o).padStart(10,"0")+" 00000 n \n";
+ pdf+="trailer\n<< /Size "+(objs.length+1)+" /Root "+catalogId+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ const fname="meal-plan-week-of-"+monday.toISOString().slice(0,10)+".pdf";
+ return {blob:new Blob([pdf],{type:"application/pdf"}),fname};
+}
+document.getElementById("pdfBtn").addEventListener("click",async()=>{
+ const {blob,fname}=buildWeekPdf();
+ const file=new File([blob],fname,{type:"application/pdf"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:"Weekly meal plan"});return;}catch(e){if(e&&e.name==="AbortError")return;}
+ }
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);
+});
 load();renderAll();
 })();
 </script>
