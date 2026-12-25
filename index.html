@@ -73,7 +73,8 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
 <main class="wrap">
 <div class="tabs">
 <button class="active" data-tab="planner">Toddler planner</button>
-<button data-tab="adult">Adult planner</button>
+<button data-tab="adult">Family planner</button>
+<button data-tab="family">Family recipes</button>
 <button data-tab="library">Toddler recipes</button>
 <button data-tab="add">Add toddler recipe</button>
 <button data-tab="guide">Safety &amp; nutrition</button>
@@ -82,7 +83,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
 <div class="card"><div class="card-head"><div><h2>Toddler week</h2><p class="small">Breakfast is shown as oatmeal by default — tap to change it for any day. Choose snacks and lunch/dinner recipes for each day. Changes save automatically in this browser.</p></div><button class="secondary no-print" id="clearWeekBtn" type="button">Clear week</button></div><p id="saveStatus" class="small success" aria-live="polite"></p><div id="week" class="grid"></div></div>
 </section>
 <section id="adult" class="panel">
-<div class="card"><div class="card-head"><div><h2>Adult week</h2><p class="small">Lunch and dinner for you and your husband, prefilled from this week's family plan. Change any day; the note is for the shared-prep or toddler adaptation. Changes save automatically in this browser.</p></div><button class="secondary no-print" id="clearAdultWeekBtn" type="button">Clear adult week</button></div><p id="adultSaveStatus" class="small success" aria-live="polite"></p><div id="adultWeek" class="grid"></div></div>
+<div class="card"><div class="card-head"><div><h2>Family week</h2><p class="small">Lunch and dinner for you and your husband, prefilled from this week's family plan. Change any day; the note is for the shared-prep or toddler adaptation. Changes save automatically in this browser.</p></div><button class="secondary no-print" id="clearAdultWeekBtn" type="button">Clear family week</button></div><p id="adultSaveStatus" class="small success" aria-live="polite"></p><div id="adultWeek" class="grid"></div></div>
 <div class="card no-print"><h2>Family rules</h2>
 <ul class="rule-list">
 <li><strong>One shared pot when possible:</strong> take the toddler portion out before extra salt, chilli and butter; add paneer, yogurt, dal or another protein anchor when the adult dish is light.</li>
@@ -91,15 +92,17 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:20px}
 <li><strong>Seeds &amp; nut powder:</strong> pumpkin, sunflower and watermelon seeds, flax, roasted sesame, cashew, pistachio, almond and walnut — fine powder for the toddler, never whole nuts or seeds.</li>
 <li><strong>Adult-only is fine sometimes:</strong> pani puri, chaats, schezwan, chilli potato, ramen and puff; cook his small fresh meal separately those days.</li>
 </ul></div>
-<div class="card no-print"><h2>Adult recipe ideas</h2><div class="grid">
+</section>
+<section id="family" class="panel">
+<div class="card no-print"><h2>Family recipes</h2><p class="small">Your adult recipe ideas — the same list style as toddler recipes. Add your own below; additions only, nothing is deleted.</p><div class="grid">
 <div class="field"><label for="adultFilterCategory">Category</label><select id="adultFilterCategory"><option value="all">All categories</option></select></div>
 </div><p id="adultRecipeCount" class="small"></p><div id="adultLibraryList" class="recipe-list"></div></div>
-<div class="card no-print"><h2>Add an adult recipe</h2><p class="small">Add your own idea without replacing or deleting anything already in the list.</p>
+<div class="card no-print"><h2>Add a family recipe</h2><p class="small">Add your own idea without replacing or deleting anything already in the list.</p>
 <form id="adultAddForm" class="grid">
 <div class="field"><label for="adultNewName">Recipe name</label><input id="adultNewName" required maxlength="100" placeholder="e.g. Moong dal khichdi"></div>
 <div class="field"><label for="adultNewCategory">Category</label><select id="adultNewCategory"></select></div>
 <div class="field"><label for="adultNewNotes">Ingredients / notes (optional)</label><textarea id="adultNewNotes" placeholder="Add ingredients, preparation notes, or serving ideas"></textarea></div>
-<div class="actions"><button type="submit">Add adult recipe</button></div>
+<div class="actions"><button type="submit">Add family recipe</button></div>
 </form><p id="adultAddStatus" class="small" aria-live="polite"></p></div>
 </section>
 <section id="library" class="panel">
